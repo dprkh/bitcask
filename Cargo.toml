@@ -1,0 +1,17 @@
+[package]
+name = "bitcask"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ahash = "0.8"
+crc32fast = "1"
+memmap2 = "0.9"
+parking_lot = "0.12"
+thiserror = "2"
+uuid = { version = "1", features = ["zerocopy"] }
+zerocopy = { version = "0.8", features = ["derive"] }
+
+[dev-dependencies]
+anyhow = "1"
+uuid = { version = "1", features = ["v7"] }
