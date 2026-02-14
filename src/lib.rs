@@ -737,3 +737,74 @@ impl Bitcask {
             })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use tempfile::tempdir;
+
+    use uuid::Uuid;
+
+    #[test]
+    fn basic() {
+        let directory = tempdir().unwrap();
+
+        let database = crate::open(
+            //
+            &directory.as_ref(),
+            //
+            crate::Options {
+                max_file_size: 1024,
+            },
+        )
+        //
+        .unwrap();
+
+        let id = Uuid::now_v7();
+
+        database.put(id, b"Hello, World!").unwrap();
+
+        let value = database.get(id).unwrap();
+
+        assert_eq!(str::from_utf8(&value).unwrap(), "Hello, World!");
+    }
+
+    #[test]
+    fn rotate() {
+        let directory = tempdir().unwrap();
+
+        let value_bytes = b"Hello, World!";
+
+        let database = crate::open(
+            //
+            directory.as_ref(),
+            //
+            crate::Options {
+                max_file_size: 48,
+            },
+        )
+        //
+        .unwrap();
+
+        let id1 = Uuid::now_v7();
+
+        let id2 = Uuid::now_v7();
+
+        database.put(id1, value_bytes).unwrap();
+
+        database.put(id2, value_bytes).unwrap();
+
+        assert!(fs::exists(directory.as_ref().join("000000.data")).unwrap());
+
+        assert!(fs::exists(directory.as_ref().join("000001.data")).unwrap());
+
+        let value1 = database.get(id1).unwrap();
+
+        let value2 = database.get(id1).unwrap();
+
+        assert_eq!(str::from_utf8(&value1).unwrap(), "Hello, World!");
+
+        assert_eq!(str::from_utf8(&value2).unwrap(), "Hello, World!");
+    }
+}

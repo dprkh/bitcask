@@ -14,4 +14,5 @@ zerocopy = { version = "0.8", features = ["derive"] }
 
 [dev-dependencies]
 anyhow = "1"
+tempfile = "3"
 uuid = { version = "1", features = ["v7"] }
