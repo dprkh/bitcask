@@ -446,13 +446,7 @@ impl Bitcask {
             //
             .len();
 
-        let max_file_size_u64: u64 = options
-            //
-            .max_file_size
-            //
-            .try_into()
-            //
-            .expect("max_file_size should fit in u64");
+        let max_file_size_u64: u64 = options.max_file_size.into();
 
         if active_file_len < max_file_size_u64 {
             active_file
@@ -579,13 +573,7 @@ impl Bitcask {
 
         let mut active_file = self.active_file.write();
 
-        let write_offset_u32: u32 = active_file
-            //
-            .write_offset
-            //
-            .try_into()
-            //
-            .expect("write_offset should fit in u32");
+        let write_offset_u32 = active_file.write_offset;
 
         let need_to_rotate = write_offset_u32
             //
@@ -752,7 +740,7 @@ mod tests {
 
         let database = crate::open(
             //
-            &directory.as_ref(),
+            directory.as_ref(),
             //
             crate::Options {
                 max_file_size: 1024,
@@ -780,9 +768,7 @@ mod tests {
             //
             directory.as_ref(),
             //
-            crate::Options {
-                max_file_size: 48,
-            },
+            crate::Options { max_file_size: 48 },
         )
         //
         .unwrap();
